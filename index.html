@@ -84,6 +84,72 @@
             object-fit: contain;
         }
 
+        /* === СТИЛИ ДЛЯ ПОП-АП РЕКЛАМЫ === */
+        #popup-ad-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.75); /* Затемнение фона */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999; /* Поверх всего */
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        #popup-ad-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .popup-ad-content {
+            position: relative;
+            background: #fff;
+            padding: 25px 20px 20px 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .popup-ad-close {
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            width: 36px;
+            height: 36px;
+            background: #ff4757;
+            color: white;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            font-size: 22px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+            z-index: 10;
+        }
+        .popup-ad-close:active { transform: scale(0.9); }
+
+        .popup-ad-slot {
+            width: 300px;
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: #f0f0f0;
+            border-radius: 8px;
+        }
+
         /* Screens */
         .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.3s ease; opacity: 0; pointer-events: none; padding: 15px; overflow-y: auto; z-index: 1; }
         .screen.active { opacity: 1; pointer-events: auto; z-index: 10; }
@@ -329,10 +395,23 @@
     </div>
 </div>
 
-<!-- БЛОК РЕКЛАМЫ (728x90) -->
+<!-- БЛОК РЕКЛАМЫ (728x90) внизу -->
 <div id="bresults">
     <script src="//s.contemo.ru/c.js"></script>
     <script async defer>cbanner.load(24738, "contemo.ru");</script>
+</div>
+
+<!-- === НОВЫЙ БЛОК: ПОП-АП РЕКЛАМА 300x250 === -->
+<div id="popup-ad-overlay">
+    <div class="popup-ad-content">
+        <button class="popup-ad-close" id="popup-ad-close">×</button>
+        <div class="popup-ad-slot" id="popup-ad-slot">
+            <!-- ВСТАВЬ СЮДА КОД ОТ CONTEMO ДЛЯ БАННЕРА 300x250 -->
+            <!-- Например: -->
+            <!-- <script src="//s.contemo.ru/c.js"></script> -->
+            <!-- <script async defer>cbanner.load(ТВОЙ_ID, "contemo.ru");</script> -->
+        </div>
+    </div>
 </div>
 
 <script>
@@ -921,9 +1000,49 @@
         }
     };
 
+    // === ЛОГИКА ПОП-АП РЕКЛАМЫ ===
+    const AdPopup = {
+        // Настройки: через сколько секунд показать первый раз и интервал повтора (в миллисекундах)
+        INITIAL_DELAY: 5000,      // 5 секунд после загрузки
+        REPEAT_INTERVAL: 180000,  // 3 минуты (180 000 мс)
+        timer: null,
+        
+        init: () => {
+            const overlay = document.getElementById('popup-ad-overlay');
+            const closeBtn = document.getElementById('popup-ad-close');
+            
+            closeBtn.addEventListener('click', () => {
+                overlay.classList.remove('show');
+            });
+            
+            // Закрытие по клику на темный фон
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) overlay.classList.remove('show');
+            });
+            
+            // Первый показ
+            setTimeout(() => {
+                AdPopup.show();
+                // Запускаем повтор
+                AdPopup.timer = setInterval(() => {
+                    AdPopup.show();
+                }, AdPopup.REPEAT_INTERVAL);
+            }, AdPopup.INITIAL_DELAY);
+        },
+        
+        show: () => {
+            const overlay = document.getElementById('popup-ad-overlay');
+            overlay.classList.add('show');
+            // Здесь можно добавить код для принудительного обновления рекламы, если нужно
+        }
+    };
+
     window.onload = () => {
         if (!Auth.checkSession()) UI.show('screen-auth');
         document.querySelector('button[onclick="UI.show(\'screen-modes\')"]').onclick = () => { UI.loadModes(); UI.show('screen-modes'); };
+        
+        // Запускаем поп-ап рекламу
+        AdPopup.init();
     };
 </script>
 </body>
