@@ -64,15 +64,15 @@
             }
         }
 
-        /* === СТИЛИ ДЛЯ ПОП-АП РЕКЛАМЫ (АДАПТИВНЫЙ КОНТЕКСТ) === */
+        /* === СТИЛИ ДЛЯ ПОЛНОЭКРАННОГО БАННЕРА === */
         #popup-ad-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.75);
+            background: rgba(0, 0, 0, 0.85); /* Темный фон на весь экран */
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 9999;
+            z-index: 99999; /* Поверх всего */
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s ease;
@@ -85,58 +85,60 @@
 
         .popup-ad-content {
             position: relative;
-            background: #fff;
-            padding: 25px 20px 20px 20px;
-            border-radius: 15px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
-            max-width: 90vw;
-            max-height: 90vh;
-            overflow: hidden;
+            width: 100%;
+            height: 100%;
             display: flex;
-            flex-direction: column;
+            justify-content: center;
             align-items: center;
-            width: auto;
-            min-width: 280px;
+            padding: 10px;
         }
 
         .popup-ad-close {
             position: absolute;
-            top: -12px;
-            right: -12px;
-            width: 36px;
-            height: 36px;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
             background: #ff4757;
             color: white;
-            border: 2px solid #fff;
+            border: 3px solid #fff;
             border-radius: 50%;
-            font-size: 22px;
+            font-size: 26px;
             font-weight: bold;
             display: flex;
             justify-content: center;
             align-items: center;
             cursor: pointer;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
             transition: transform 0.1s;
-            z-index: 10;
+            z-index: 100;
         }
         .popup-ad-close:active { transform: scale(0.9); }
 
-        /* АДАПТИВНЫЙ КОНТЕЙНЕР ДЛЯ КОНТЕКСТНОЙ РЕКЛАМЫ */
+        /* Контейнер для баннера */
         .popup-ad-slot {
             width: 100%;
-            min-height: 150px;
+            height: 100%;
             display: flex;
             justify-content: center;
             align-items: center;
             overflow: hidden;
-            background: #f9f9f9;
-            border-radius: 8px;
-            padding: 5px;
         }
         
-        .popup-ad-slot iframe, .popup-ad-slot img, .popup-ad-slot div {
+        /* Убедимся, что iframe/картинка баннера не вылезает за пределы экрана */
+        #bresults {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #bresults iframe, #bresults img, #bresults div {
             max-width: 100%;
-            height: auto;
+            max-height: 100%;
+            object-fit: contain;
         }
 
         /* Screens */
@@ -383,14 +385,15 @@
     </div>
 </div>
 
-<!-- === ПОП-АП РЕКЛАМА (АДАПТИВНЫЙ КОНТЕКСТ) === -->
+<!-- === ПОЛНОЭКРАННЫЙ ПОП-АП БАННЕР === -->
 <div id="popup-ad-overlay">
     <div class="popup-ad-content">
         <button class="popup-ad-close" id="popup-ad-close">×</button>
-        <div class="popup-ad-slot" id="popup-ad-slot">
-            <script src="//s.contemo.ru/c.js"></script>
-            <div id="cresults">
-                <script async defer>ctext.load(24738, "contemo.ru");</script>
+        <div class="popup-ad-slot">
+            <!-- Твой новый баннер -->
+            <div id="bresults">
+                <script src="//s.contemo.ru/c.js"></script>
+                <script async defer>cbanner.load(24738, "contemo.ru");</script>
             </div>
         </div>
     </div>
@@ -975,35 +978,39 @@
         }
     };
 
-    // === ЛОГИКА ПОП-АП РЕКЛАМЫ ===
+    // === ЛОГИКА ПОЛНОЭКРАННОГО ПОП-АП БАННЕРА ===
     const AdPopup = {
-        INITIAL_DELAY: 5000,      
-        REPEAT_INTERVAL: 180000,  
+        INITIAL_DELAY: 5000,      // Показать через 5 секунд после загрузки
+        REPEAT_INTERVAL: 180000,  // Повторять каждые 3 минуты (180 000 мс)
         timer: null,
         
         init: () => {
             const overlay = document.getElementById('popup-ad-overlay');
             const closeBtn = document.getElementById('popup-ad-close');
             
+            // Закрытие по крестику
             closeBtn.addEventListener('click', () => {
                 overlay.classList.remove('show');
+                // Запускаем таймер на повторный показ после закрытия
+                AdPopup.startTimer();
             });
             
-            overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) overlay.classList.remove('show');
-            });
-            
+            // Первый показ
             setTimeout(() => {
                 AdPopup.show();
-                AdPopup.timer = setInterval(() => {
-                    AdPopup.show();
-                }, AdPopup.REPEAT_INTERVAL);
             }, AdPopup.INITIAL_DELAY);
         },
         
         show: () => {
             const overlay = document.getElementById('popup-ad-overlay');
             overlay.classList.add('show');
+        },
+        
+        startTimer: () => {
+            if (AdPopup.timer) clearInterval(AdPopup.timer);
+            AdPopup.timer = setInterval(() => {
+                AdPopup.show();
+            }, AdPopup.REPEAT_INTERVAL);
         }
     };
 
