@@ -41,7 +41,7 @@
             overflow: hidden; 
         }
         
-        /* Игровое поле занимает всё пространство, КРОМЕ места под рекламу */
+        /* Игровое поле занимает всё пространство */
         #app { 
             width: 100%; 
             flex: 1; 
@@ -60,39 +60,19 @@
                 border-radius: 30px 30px 0 0; 
                 box-shadow: 0 10px 40px rgba(0,0,0,0.15); 
                 flex: none;
-                height: calc(100dvh - 120px); /* 120px под рекламу */
+                height: calc(100dvh - 10px);
             }
         }
 
-        /* Блок рекламы: жестко фиксируем высоту под 728x90 */
-        #bresults {
-            width: 100%;
-            height: 100px; /* 90px баннер + 10px отступ */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #e2e8f0; /* Легкий фон, чтобы не было прозрачной дыры */
-            z-index: 100;
-            flex-shrink: 0;
-            overflow: hidden;
-        }
-
-        /* Адаптив для баннера 728x90 на телефонах */
-        #bresults iframe, #bresults img, #bresults div {
-            max-width: 100%;
-            height: auto;
-            object-fit: contain;
-        }
-
-        /* === СТИЛИ ДЛЯ ПОП-АП РЕКЛАМЫ === */
+        /* === СТИЛИ ДЛЯ ПОП-АП РЕКЛАМЫ (АДАПТИВНЫЙ КОНТЕКСТ) === */
         #popup-ad-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.75); /* Затемнение фона */
+            background: rgba(0, 0, 0, 0.75);
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 9999; /* Поверх всего */
+            z-index: 9999;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s ease;
@@ -115,6 +95,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            width: auto;
+            min-width: 280px;
         }
 
         .popup-ad-close {
@@ -139,15 +121,22 @@
         }
         .popup-ad-close:active { transform: scale(0.9); }
 
+        /* АДАПТИВНЫЙ КОНТЕЙНЕР ДЛЯ КОНТЕКСТНОЙ РЕКЛАМЫ */
         .popup-ad-slot {
-            width: 300px;
-            height: 250px;
+            width: 100%;
+            min-height: 150px;
             display: flex;
             justify-content: center;
             align-items: center;
             overflow: hidden;
-            background: #f0f0f0;
+            background: #f9f9f9;
             border-radius: 8px;
+            padding: 5px;
+        }
+        
+        .popup-ad-slot iframe, .popup-ad-slot img, .popup-ad-slot div {
+            max-width: 100%;
+            height: auto;
         }
 
         /* Screens */
@@ -155,7 +144,6 @@
         .screen.active { opacity: 1; pointer-events: auto; z-index: 10; }
 
         /* UI Elements */
-        /* Добавлен overflow-y для прокрутки меню на маленьких экранах */
         .panel { background: var(--panel); padding: 20px; border-radius: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); width: 100%; max-width: 360px; text-align: center; max-height: 100%; overflow-y: auto; }
         h2 { color: var(--text); margin-bottom: 15px; font-size: 22px; }
         
@@ -395,21 +383,15 @@
     </div>
 </div>
 
-<!-- БЛОК РЕКЛАМЫ (728x90) внизу -->
-<div id="bresults">
-    <script src="//s.contemo.ru/c.js"></script>
-    <script async defer>cbanner.load(24738, "contemo.ru");</script>
-</div>
-
-<!-- === НОВЫЙ БЛОК: ПОП-АП РЕКЛАМА 300x250 === -->
+<!-- === ПОП-АП РЕКЛАМА (АДАПТИВНЫЙ КОНТЕКСТ) === -->
 <div id="popup-ad-overlay">
     <div class="popup-ad-content">
         <button class="popup-ad-close" id="popup-ad-close">×</button>
         <div class="popup-ad-slot" id="popup-ad-slot">
-            <!-- ВСТАВЬ СЮДА КОД ОТ CONTEMO ДЛЯ БАННЕРА 300x250 -->
-            <!-- Например: -->
-            <!-- <script src="//s.contemo.ru/c.js"></script> -->
-            <!-- <script async defer>cbanner.load(ТВОЙ_ID, "contemo.ru");</script> -->
+            <script src="//s.contemo.ru/c.js"></script>
+            <div id="cresults">
+                <script async defer>ctext.load(24738, "contemo.ru");</script>
+            </div>
         </div>
     </div>
 </div>
@@ -438,25 +420,24 @@
         'retro': { name: 'Ретро', class: 'theme-retro', price: 150 }
     };
 
-    // ИСПРАВЛЕННЫЕ КООРДИНАТЫ НОТ (СТРОГО ПО НОТНОМУ СТАНУ)
     const NOTES = {
         octave1: [
-            { id: 'до1', name: 'до', freq: 261.63, y: 105 },   // C4 (добавочная линия снизу)
-            { id: 'ре1', name: 'ре', freq: 293.66, y: 97.5 },  // D4 (под станом)
-            { id: 'ми1', name: 'ми', freq: 329.63, y: 90 },    // E4 (1-я линия снизу)
-            { id: 'фа1', name: 'фа', freq: 349.23, y: 82.5 },  // F4 (1-й промежуток)
-            { id: 'соль1', name: 'соль', freq: 392.00, y: 75 },// G4 (2-я линия)
-            { id: 'ля1', name: 'ля', freq: 440.00, y: 67.5 },  // A4 (2-й промежуток)
-            { id: 'си1', name: 'си', freq: 493.88, y: 60 }     // B4 (3-я линия)
+            { id: 'до1', name: 'до', freq: 261.63, y: 105 },
+            { id: 'ре1', name: 'ре', freq: 293.66, y: 97.5 },
+            { id: 'ми1', name: 'ми', freq: 329.63, y: 90 },
+            { id: 'фа1', name: 'фа', freq: 349.23, y: 82.5 },
+            { id: 'соль1', name: 'соль', freq: 392.00, y: 75 },
+            { id: 'ля1', name: 'ля', freq: 440.00, y: 67.5 },
+            { id: 'си1', name: 'си', freq: 493.88, y: 60 }
         ],
         octave2: [
-            { id: 'до2', name: 'до', freq: 523.25, y: 52.5 },  // C5 (3-й промежуток)
-            { id: 'ре2', name: 'ре', freq: 587.33, y: 45 },    // D5 (4-я линия)
-            { id: 'ми2', name: 'ми', freq: 659.25, y: 37.5 },  // E5 (4-й промежуток)
-            { id: 'фа2', name: 'фа', freq: 698.46, y: 30 },    // F5 (5-я линия)
-            { id: 'соль2', name: 'соль', freq: 783.99, y: 22.5 },// G5 (над станом)
-            { id: 'ля2', name: 'ля', freq: 880.00, y: 15 },    // A5 (добавочная линия сверху)
-            { id: 'си2', name: 'си', freq: 987.77, y: 7.5 }    // B5 (над добавочной)
+            { id: 'до2', name: 'до', freq: 523.25, y: 52.5 },
+            { id: 'ре2', name: 'ре', freq: 587.33, y: 45 },
+            { id: 'ми2', name: 'ми', freq: 659.25, y: 37.5 },
+            { id: 'фа2', name: 'фа', freq: 698.46, y: 30 },
+            { id: 'соль2', name: 'соль', freq: 783.99, y: 22.5 },
+            { id: 'ля2', name: 'ля', freq: 880.00, y: 15 },
+            { id: 'си2', name: 'си', freq: 987.77, y: 7.5 }
         ]
     };
 
@@ -694,11 +675,9 @@
             else Game.renderNoteQuestion();
         },
 
-        // ИСПРАВЛЕННЫЙ РЕНДЕР СТАНА (С ДОБАВОЧНЫМИ ЛИНИЯМИ)
         drawStaff: (noteY = null, symbols = null) => {
             let svg = `
                 <svg class="note-staff" viewBox="0 0 300 150">
-                    <!-- 5 основных линий стана -->
                     <line x1="50" y1="30" x2="250" y2="30" stroke="#333" stroke-width="2"/>
                     <line x1="50" y1="45" x2="250" y2="45" stroke="#333" stroke-width="2"/>
                     <line x1="50" y1="60" x2="250" y2="60" stroke="#333" stroke-width="2"/>
@@ -708,12 +687,8 @@
             `;
             
             if (noteY !== null) {
-                // Добавочные линии снизу (для до1, ре1)
                 if (noteY >= 105) svg += `<line x1="135" y1="105" x2="165" y2="105" stroke="#333" stroke-width="2"/>`;
-                // Добавочные линии сверху (для ля2, си2)
                 if (noteY <= 15) svg += `<line x1="135" y1="15" x2="165" y2="15" stroke="#333" stroke-width="2"/>`;
-
-                // Сама нота (головка и штиль)
                 svg += `
                     <ellipse cx="150" cy="${noteY}" rx="8" ry="6" transform="rotate(-20 150 ${noteY})" fill="#2c3e50"/>
                     <line x1="158" y1="${noteY}" x2="158" y2="${noteY - 35}" stroke="#2c3e50" stroke-width="2"/>
@@ -1002,9 +977,8 @@
 
     // === ЛОГИКА ПОП-АП РЕКЛАМЫ ===
     const AdPopup = {
-        // Настройки: через сколько секунд показать первый раз и интервал повтора (в миллисекундах)
-        INITIAL_DELAY: 5000,      // 5 секунд после загрузки
-        REPEAT_INTERVAL: 180000,  // 3 минуты (180 000 мс)
+        INITIAL_DELAY: 5000,      
+        REPEAT_INTERVAL: 180000,  
         timer: null,
         
         init: () => {
@@ -1015,15 +989,12 @@
                 overlay.classList.remove('show');
             });
             
-            // Закрытие по клику на темный фон
             overlay.addEventListener('click', (e) => {
                 if (e.target === overlay) overlay.classList.remove('show');
             });
             
-            // Первый показ
             setTimeout(() => {
                 AdPopup.show();
-                // Запускаем повтор
                 AdPopup.timer = setInterval(() => {
                     AdPopup.show();
                 }, AdPopup.REPEAT_INTERVAL);
@@ -1033,7 +1004,6 @@
         show: () => {
             const overlay = document.getElementById('popup-ad-overlay');
             overlay.classList.add('show');
-            // Здесь можно добавить код для принудительного обновления рекламы, если нужно
         }
     };
 
@@ -1041,7 +1011,6 @@
         if (!Auth.checkSession()) UI.show('screen-auth');
         document.querySelector('button[onclick="UI.show(\'screen-modes\')"]').onclick = () => { UI.loadModes(); UI.show('screen-modes'); };
         
-        // Запускаем поп-ап рекламу
         AdPopup.init();
     };
 </script>
