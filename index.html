@@ -29,6 +29,7 @@
             --text: #2c3e50;
             --accent: #00bcd4;
             --gold: #f1c40f;
+            --note-color: #2c3e50; /* Цвет для нот */
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Nunito', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -41,7 +42,6 @@
             overflow: hidden; 
         }
         
-        /* Игровое поле занимает всё пространство */
         #app { 
             width: 100%; 
             flex: 1; 
@@ -68,21 +68,17 @@
         #popup-ad-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.85); /* Темный фон на весь экран */
+            background: rgba(0, 0, 0, 0.85);
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 99999; /* Поверх всего */
+            z-index: 99999;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s ease;
         }
-
-        #popup-ad-overlay.show {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
+        #popup-ad-overlay.show { opacity: 1; pointer-events: auto; }
+        
         .popup-ad-content {
             position: relative;
             width: 100%;
@@ -92,7 +88,7 @@
             align-items: center;
             padding: 10px;
         }
-
+        
         .popup-ad-close {
             position: absolute;
             top: 20px;
@@ -114,9 +110,8 @@
             z-index: 100;
         }
         .popup-ad-close:active { transform: scale(0.9); }
-
-        /* Контейнер для баннера */
-        .popup-ad-slot {
+        
+        .popup-ad-slot, #bresults {
             width: 100%;
             height: 100%;
             display: flex;
@@ -125,16 +120,6 @@
             overflow: hidden;
         }
         
-        /* Убедимся, что iframe/картинка баннера не вылезает за пределы экрана */
-        #bresults {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
-
         #bresults iframe, #bresults img, #bresults div {
             max-width: 100%;
             max-height: 100%;
@@ -220,8 +205,8 @@
         .note-staff { width: 100%; height: 100%; }
         
         /* Themes */
-        .theme-neon { --panel: rgba(30, 30, 40, 0.95); --text: #fff; --bg: linear-gradient(135deg, #0f0c29, #302b63, #24243e); }
-        .theme-retro { --panel: rgba(255, 255, 200, 0.95); --text: #333; --bg: linear-gradient(135deg, #f5e6d3 0%, #d4a373 100%); }
+        .theme-neon { --panel: rgba(30, 30, 40, 0.95); --text: #fff; --note-color: #00bcd4; --bg: linear-gradient(135deg, #0f0c29, #302b63, #24243e); }
+        .theme-retro { --panel: rgba(255, 255, 200, 0.95); --text: #333; --note-color: #333; --bg: linear-gradient(135deg, #f5e6d3 0%, #d4a373 100%); }
     </style>
 </head>
 <body>
@@ -390,7 +375,6 @@
     <div class="popup-ad-content">
         <button class="popup-ad-close" id="popup-ad-close">×</button>
         <div class="popup-ad-slot">
-            <!-- Твой новый баннер -->
             <div id="bresults">
                 <script src="//s.contemo.ru/c.js"></script>
                 <script async defer>cbanner.load(24738, "contemo.ru");</script>
@@ -641,6 +625,8 @@
         },
         playPiano: (freq, duration = 1) => {
             if (!state.audioCtx) return;
+            if (state.audioCtx.state === 'suspended') state.audioCtx.resume(); // Защита при возврате из рекламы
+            
             const ctx = state.audioCtx; const t = ctx.currentTime;
             const osc1 = ctx.createOscillator(); osc1.type = 'triangle'; osc1.frequency.value = freq;
             const osc2 = ctx.createOscillator(); osc2.type = 'sine'; osc2.frequency.value = freq * 2;
@@ -678,6 +664,7 @@
             else Game.renderNoteQuestion();
         },
 
+        // ИСПРАВЛЕННЫЙ РЕНДЕР СТАНА (Использует CSS-переменную для цвета нот)
         drawStaff: (noteY = null, symbols = null) => {
             let svg = `
                 <svg class="note-staff" viewBox="0 0 300 150">
@@ -686,23 +673,23 @@
                     <line x1="50" y1="60" x2="250" y2="60" stroke="#333" stroke-width="2"/>
                     <line x1="50" y1="75" x2="250" y2="75" stroke="#333" stroke-width="2"/>
                     <line x1="50" y1="90" x2="250" y2="90" stroke="#333" stroke-width="2"/>
-                    <text x="60" y="95" font-size="70" fill="#2c3e50">𝄞</text>
+                    <text x="60" y="95" font-size="70" fill="var(--note-color)">𝄞</text>
             `;
             
             if (noteY !== null) {
                 if (noteY >= 105) svg += `<line x1="135" y1="105" x2="165" y2="105" stroke="#333" stroke-width="2"/>`;
                 if (noteY <= 15) svg += `<line x1="135" y1="15" x2="165" y2="15" stroke="#333" stroke-width="2"/>`;
                 svg += `
-                    <ellipse cx="150" cy="${noteY}" rx="8" ry="6" transform="rotate(-20 150 ${noteY})" fill="#2c3e50"/>
-                    <line x1="158" y1="${noteY}" x2="158" y2="${noteY - 35}" stroke="#2c3e50" stroke-width="2"/>
+                    <ellipse cx="150" cy="${noteY}" rx="8" ry="6" transform="rotate(-20 150 ${noteY})" fill="var(--note-color)"/>
+                    <line x1="158" y1="${noteY}" x2="158" y2="${noteY - 35}" stroke="var(--note-color)" stroke-width="2"/>
                 `;
             }
             
             if (symbols) {
                 let sharpY = [30, 52.5, 37.5]; let flatY = [60, 37.5, 67.5];
                 symbols.forEach((sym, i) => {
-                    if (sym.includes('#')) svg += `<text x="${100 + i*15}" y="${sharpY[i]+5}" font-size="30" fill="#2c3e50">♯</text>`;
-                    else svg += `<text x="${100 + i*15}" y="${flatY[i]+5}" font-size="30" fill="#2c3e50">♭</text>`;
+                    if (sym.includes('#')) svg += `<text x="${100 + i*15}" y="${sharpY[i]+5}" font-size="30" fill="var(--note-color)">♯</text>`;
+                    else svg += `<text x="${100 + i*15}" y="${flatY[i]+5}" font-size="30" fill="var(--note-color)">♭</text>`;
                 });
             }
             svg += `</svg>`;
@@ -980,25 +967,20 @@
 
     // === ЛОГИКА ПОЛНОЭКРАННОГО ПОП-АП БАННЕРА ===
     const AdPopup = {
-        INITIAL_DELAY: 5000,      // Показать через 5 секунд после загрузки
-        REPEAT_INTERVAL: 180000,  // Повторять каждые 3 минуты (180 000 мс)
+        INITIAL_DELAY: 5000,
+        REPEAT_INTERVAL: 180000,
         timer: null,
         
         init: () => {
             const overlay = document.getElementById('popup-ad-overlay');
             const closeBtn = document.getElementById('popup-ad-close');
             
-            // Закрытие по крестику
             closeBtn.addEventListener('click', () => {
                 overlay.classList.remove('show');
-                // Запускаем таймер на повторный показ после закрытия
                 AdPopup.startTimer();
             });
             
-            // Первый показ
-            setTimeout(() => {
-                AdPopup.show();
-            }, AdPopup.INITIAL_DELAY);
+            setTimeout(() => { AdPopup.show(); }, AdPopup.INITIAL_DELAY);
         },
         
         show: () => {
@@ -1008,11 +990,16 @@
         
         startTimer: () => {
             if (AdPopup.timer) clearInterval(AdPopup.timer);
-            AdPopup.timer = setInterval(() => {
-                AdPopup.show();
-            }, AdPopup.REPEAT_INTERVAL);
+            AdPopup.timer = setInterval(() => { AdPopup.show(); }, AdPopup.REPEAT_INTERVAL);
         }
     };
+
+    // Защита аудио при возврате на вкладку (после клика по рекламе)
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.audioCtx && state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume();
+        }
+    });
 
     window.onload = () => {
         if (!Auth.checkSession()) UI.show('screen-auth');
