@@ -29,102 +29,26 @@
             --text: #2c3e50;
             --accent: #00bcd4;
             --gold: #f1c40f;
-            --note-color: #2c3e50; /* Цвет для нот */
+            --note-color: #2c3e50;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Nunito', sans-serif; -webkit-tap-highlight-color: transparent; }
         
-        body { 
-            background: var(--bg); 
-            height: 100dvh; 
-            display: flex; 
-            flex-direction: column; 
-            overflow: hidden; 
-        }
-        
-        #app { 
-            width: 100%; 
-            flex: 1; 
-            background: rgba(255, 255, 255, 0.2); 
-            backdrop-filter: blur(10px); 
-            position: relative; 
-            overflow: hidden; 
-            display: flex;
-            flex-direction: column;
-        }
+        body { background: var(--bg); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+        #app { width: 100%; flex: 1; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); position: relative; overflow: hidden; display: flex; flex-direction: column; }
         
         @media (min-width: 600px) {
-            #app { 
-                max-width: 480px; 
-                margin: 10px auto 0 auto; 
-                border-radius: 30px 30px 0 0; 
-                box-shadow: 0 10px 40px rgba(0,0,0,0.15); 
-                flex: none;
-                height: calc(100dvh - 10px);
-            }
+            #app { max-width: 480px; margin: 10px auto 0 auto; border-radius: 30px 30px 0 0; box-shadow: 0 10px 40px rgba(0,0,0,0.15); flex: none; height: calc(100dvh - 10px); }
         }
 
         /* === СТИЛИ ДЛЯ ПОЛНОЭКРАННОГО БАННЕРА === */
-        #popup-ad-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 99999;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
+        #popup-ad-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); display: flex; justify-content: center; align-items: center; z-index: 99999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         #popup-ad-overlay.show { opacity: 1; pointer-events: auto; }
-        
-        .popup-ad-content {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 10px;
-        }
-        
-        .popup-ad-close {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            width: 44px;
-            height: 44px;
-            background: #ff4757;
-            color: white;
-            border: 3px solid #fff;
-            border-radius: 50%;
-            font-size: 26px;
-            font-weight: bold;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            transition: transform 0.1s;
-            z-index: 100;
-        }
+        .popup-ad-content { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; padding: 10px; }
+        .popup-ad-close { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; background: #ff4757; color: white; border: 3px solid #fff; border-radius: 50%; font-size: 26px; font-weight: bold; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5); transition: transform 0.1s; z-index: 100; }
         .popup-ad-close:active { transform: scale(0.9); }
-        
-        .popup-ad-slot, #bresults {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
-        
-        #bresults iframe, #bresults img, #bresults div {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-        }
+        .popup-ad-slot, #bresults { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        #bresults iframe, #bresults img, #bresults div { max-width: 100%; max-height: 100%; object-fit: contain; }
 
         /* Screens */
         .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.3s ease; opacity: 0; pointer-events: none; padding: 15px; overflow-y: auto; z-index: 1; }
@@ -156,6 +80,7 @@
         .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 400px; margin-bottom: 20px; }
         .mode-card { background: var(--panel); padding: 15px 10px; border-radius: 15px; font-weight: 800; color: var(--text); text-align: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); font-size: 14px; position: relative; }
         .mode-card:active { transform: scale(0.95); }
+        .mode-card.locked { opacity: 0.6; background: #ccc; cursor: not-allowed; }
         .stars-display { font-size: 12px; color: var(--gold); margin-top: 5px; letter-spacing: 1px;}
 
         /* Game Area */
@@ -194,6 +119,9 @@
         .big-stars { font-size: 40px; margin: 15px 0; color: var(--gold); text-shadow: 0 2px 5px rgba(0,0,0,0.2); }
 
         /* Shop */
+        .shop-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .shop-tab { flex: 1; padding: 10px; border-radius: 10px; background: #ddd; font-weight: bold; cursor: pointer; text-align: center; }
+        .shop-tab.active { background: var(--accent); color: white; }
         .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
         .shop-item { background: #f0f0f0; padding: 10px; border-radius: 15px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
         .shop-item h4 { font-size: 14px; margin-bottom: 5px; color: var(--text); }
@@ -267,6 +195,10 @@
         <button class="close-btn" onclick="UI.show('screen-menu')">×</button>
         <div class="panel" style="max-width:400px;">
             <h2>Магазин</h2>
+            <div class="shop-tabs">
+                <div class="shop-tab active" onclick="UI.switchShopTab('items', event)">Учителя и Темы</div>
+                <div class="shop-tab" onclick="UI.switchShopTab('boxes', event)">Ящики</div>
+            </div>
             <div class="shop-grid" id="shop-list"></div>
             <button class="btn btn-primary" style="margin-top:20px;" onclick="UI.show('screen-menu')">Назад</button>
         </div>
@@ -398,7 +330,10 @@
         'green_circle': { name: 'Зелёный Круг', icon: '🟢', correct: ['Красавчик!', 'В яблочко!'], wrong: ['Красный свет!', 'Стоп!'], price: 0 },
         'jazzman': { name: 'Джазмен', icon: '🎷', correct: ['Классный рифф!', 'Свинг!'], wrong: ['Не в такт...', 'Мимо!'], price: 50 },
         'metronome': { name: 'Метроном', icon: '⏱️', correct: ['Точно в долю!', 'Идеальный ритм!'], wrong: ['Сбился с такта!', 'Слишком медленно!'], price: 100 },
-        'robot': { name: 'Робот-Синт', icon: '🤖', correct: ['01001111 (ОТЛИЧНО)', 'ДАННЫЕ ВЕРНЫ'], wrong: ['ОШИБКА 404', 'НЕКОРРЕКТНО'], price: 200 }
+        'robot': { name: 'Робот-Синт', icon: '🤖', correct: ['01001111 (ОТЛИЧНО)', 'ДАННЫЕ ВЕРНЫ'], wrong: ['ОШИБКА 404', 'НЕКОРРЕКТНО'], price: 200 },
+        'maestro': { name: 'Маэстро', icon: '🎻', correct: ['Браво!', 'Виртуозно!'], wrong: ['Фальшиво...', 'Еще раз!'], price: 0 },
+        'dj': { name: 'Диджей', icon: '🎧', correct: ['В точку!', 'Это хит!'], wrong: ['Не тот бит...', 'Сбился!'], price: 0 },
+        'cat': { name: 'Кот-Барабанщик', icon: '🐱', correct: ['Мяу! Супер!', 'В ритме!'], wrong: ['Мяу...', 'Лапкой мимо!'], price: 0 }
     };
 
     const THEMES = {
@@ -429,29 +364,21 @@
     };
 
     const MODES = {
-        'treble1': { name: '1 Октава', pool: 'octave1' },
-        'treble2': { name: '2 Октава', pool: 'octave2' },
-        'treble12': { name: 'Две октавы', pool: 'both' },
-        'ear': { name: 'На слух', pool: 'octave1' },
-        'echo': { name: 'Эхо (Пианино)', pool: 'octave1' }
+        'treble1': { name: '1 Октава', pool: 'octave1', req: null },
+        'treble2': { name: '2 Октава', pool: 'octave2', req: { mode: 'treble1', stars: 3 } },
+        'treble12': { name: 'Две октавы', pool: 'both', req: { mode: 'treble2', stars: 3 } },
+        'ear': { name: 'На слух', pool: 'octave1', req: { mode: 'treble12', stars: 1 } },
+        'echo': { name: 'Эхо (Пианино)', pool: 'octave1', req: { mode: 'treble12', stars: 1 } },
+        'key': { name: 'Тональности', pool: null, req: { mpGames: 5 } }
     };
-
-    const KEYS_DATA = [
-        { name: 'До мажор', symbols: [] },
-        { name: 'Соль мажор', symbols: ['F#'] },
-        { name: 'Ре мажор', symbols: ['F#', 'C#'] },
-        { name: 'Ля мажор', symbols: ['F#', 'C#', 'G#'] },
-        { name: 'Фа мажор', symbols: ['Bb'] },
-        { name: 'Си-бемоль мажор', symbols: ['Bb', 'Eb'] },
-        { name: 'Ми-бемоль мажор', symbols: ['Bb', 'Eb', 'Ab'] }
-    ];
 
     let state = {
         user: null, audioCtx: null, activeTeacher: 'default', unlocked: ['default'],
         inventory: [], activeTheme: 'default', mode: null, level: 1, questionIndex: 0,
         correctCount: 0, target: null, echoSequence: [], playerSequence: [],
         isPlayingSequence: false, isMP: false, mpRoom: null, mpRole: null,
-        mpListener: null, mpIsBot: false, mpBotTimeout: null, mpBotThinking: false
+        mpListener: null, mpIsBot: false, mpBotTimeout: null, mpBotThinking: false,
+        adRewardPending: false, mpGamesPlayed: 0
     };
 
     const UI = {
@@ -483,37 +410,83 @@
             }
             UI.show('screen-teachers');
         },
-        loadShop: () => {
+        switchShopTab: (tab, event) => {
+            document.querySelectorAll('.shop-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            UI.loadShop(tab);
+        },
+        loadShop: (tab = 'items') => {
             const grid = document.getElementById('shop-list'); grid.innerHTML = '';
-            for (const [key, t] of Object.entries(TEACHERS)) {
-                if (t.price > 0 && !state.unlocked.includes(key)) {
-                    const el = document.createElement('div'); el.className = 'shop-item';
-                    el.innerHTML = `<div style="font-size:30px">${t.icon}</div><h4>${t.name}</h4><div class="shop-price">${t.price} 🏆</div><button class="btn btn-primary" onclick="Shop.buy('teacher','${key}',${t.price})">Купить</button>`;
-                    grid.appendChild(el);
+            
+            if (tab === 'items') {
+                for (const [key, t] of Object.entries(TEACHERS)) {
+                    if (t.price > 0 && !state.unlocked.includes(key)) {
+                        const el = document.createElement('div'); el.className = 'shop-item';
+                        el.innerHTML = `<div style="font-size:30px">${t.icon}</div><h4>${t.name}</h4><div class="shop-price">${t.price} 🏆</div><button class="btn btn-primary" onclick="Shop.buy('teacher','${key}',${t.price})">Купить</button>`;
+                        grid.appendChild(el);
+                    }
                 }
-            }
-            for (const [key, t] of Object.entries(THEMES)) {
-                if (t.price > 0 && !state.inventory.includes(key)) {
-                    const el = document.createElement('div'); el.className = 'shop-item';
-                    el.innerHTML = `<h4>${t.name}</h4><p>Смена фона</p><div class="shop-price">${t.price} 🏆</div><button class="btn btn-secondary" onclick="Shop.buy('theme','${key}',${t.price})">Купить</button>`;
-                    grid.appendChild(el);
+                for (const [key, t] of Object.entries(THEMES)) {
+                    if (t.price > 0 && !state.inventory.includes(key)) {
+                        const el = document.createElement('div'); el.className = 'shop-item';
+                        el.innerHTML = `<h4>${t.name}</h4><p>Смена фона</p><div class="shop-price">${t.price} 🏆</div><button class="btn btn-secondary" onclick="Shop.buy('theme','${key}',${t.price})">Купить</button>`;
+                        grid.appendChild(el);
+                    }
                 }
+                if (grid.innerHTML === '') grid.innerHTML = '<p style="grid-column: span 2; text-align:center; color:#666;">Все скуплено!</p>';
+            } else {
+                const el = document.createElement('div'); el.className = 'shop-item'; el.style.gridColumn = 'span 2'; el.style.background = '#fff3cd'; el.style.border = '2px solid #ffc107';
+                el.innerHTML = `<div style="font-size:50px">🎁</div><h4>Ящик с сюрпризом</h4><p>Внутри: трофеи, учителя или темы!</p><div class="shop-price">50 🏆</div><button class="btn btn-primary" onclick="Shop.buyBox()">Открыть за 50 🏆</button>`;
+                grid.appendChild(el);
+
+                const elAd = document.createElement('div'); elAd.className = 'shop-item'; elAd.style.gridColumn = 'span 2'; elAd.style.background = '#d1ecf1'; elAd.style.border = '2px solid #17a2b8';
+                elAd.innerHTML = `<div style="font-size:50px">📺</div><h4>Бесплатный ящик</h4><p>Посмотри рекламу и получи ящик!</p><button class="btn btn-gold" onclick="AdPopup.showForReward()">Смотреть рекламу 🎁</button>`;
+                grid.appendChild(elAd);
             }
-            if (grid.innerHTML === '') grid.innerHTML = '<p style="grid-column: span 2; text-align:center; color:#666;">Все скуплено!</p>';
             UI.show('screen-shop');
         },
         loadModes: () => {
-            const grid = document.getElementById('mode-list'); grid.innerHTML = '';
+            const grid = document.getElementById('mode-list'); 
+            grid.innerHTML = '';
+            
+            // Защита от undefined
+            if (!state.user.progress) state.user.progress = {};
+
             for (const [key, m] of Object.entries(MODES)) {
-                const stars = state.user.progress[key] || 0;
-                const div = document.createElement('div'); div.className = 'mode-card';
-                div.innerHTML = `${m.name} <div class="stars-display">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`;
-                div.onclick = () => Game.startMode(key); grid.appendChild(div);
+                let isUnlocked = true;
+                let unlockHint = "";
+                
+                if (m.req) {
+                    if (m.req.mode) {
+                        const reqStars = parseInt(state.user.progress[m.req.mode]) || 0;
+                        if (reqStars < m.req.stars) {
+                            isUnlocked = false;
+                            unlockHint = `Нужно ${m.req.stars}★ в ${MODES[m.req.mode].name} (у вас ${reqStars}★)`;
+                        }
+                    } else if (m.req.mpGames) {
+                        if (state.mpGamesPlayed < m.req.mpGames) {
+                            isUnlocked = false;
+                            unlockHint = `Нужно ${m.req.mpGames} дуэлей (у вас ${state.mpGamesPlayed})`;
+                        }
+                    }
+                }
+
+                const stars = parseInt(state.user.progress[key]) || 0;
+                const div = document.createElement('div'); 
+                div.className = `mode-card ${isUnlocked ? '' : 'locked'}`;
+                
+                let innerHTML = `${m.name} <div class="stars-display">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`;
+                if (!isUnlocked) {
+                    innerHTML += `<div style="font-size:10px; color:#e74c3c; margin-top:5px;">🔒 ${unlockHint}</div>`;
+                }
+                div.innerHTML = innerHTML;
+                
+                if (isUnlocked) {
+                    div.onclick = () => Game.startMode(key);
+                }
+                grid.appendChild(div);
             }
-            const keyStars = state.user.progress['key'] || 0;
-            const kDiv = document.createElement('div'); kDiv.className = 'mode-card';
-            kDiv.innerHTML = `Тональности <div class="stars-display">${'★'.repeat(keyStars)}${'☆'.repeat(3-keyStars)}</div>`;
-            kDiv.onclick = () => Game.startMode('key'); grid.appendChild(kDiv);
+            UI.show('screen-modes');
         },
         showTeacherSpeech: (isCorrect) => {
             const teacher = TEACHERS[state.activeTeacher] || TEACHERS['default'];
@@ -536,6 +509,7 @@
                 state.inventory = state.user.inventory || [];
                 state.activeTheme = state.user.activeTheme || 'default';
                 if (!state.user.progress) state.user.progress = {};
+                state.mpGamesPlayed = state.user.mpGamesPlayed || 0;
                 document.getElementById('user-name').innerText = state.user.username;
                 UI.updateHeader(); UI.applyTheme(); UI.show('screen-menu');
                 return true;
@@ -551,15 +525,16 @@
                 const data = await res.json();
                 if (data && data.password !== p) return document.getElementById('auth-err').innerText = "Неверный пароль";
                 if (!data) {
-                    const newUser = { password: p, trophies: 0, unlockedTeachers: ['default'], activeTeacher: 'default', progress: {}, lastDailyClaim: 0, inventory: [], activeTheme: 'default' };
+                    const newUser = { password: p, trophies: 0, unlockedTeachers: ['default'], activeTeacher: 'default', progress: {}, lastDailyClaim: 0, inventory: [], activeTheme: 'default', mpGamesPlayed: 0 };
                     await fetch(`${DB_URL}/users/${u}.json`, { method: 'PUT', body: JSON.stringify(newUser) });
                     state.user = { username: u, ...newUser }; reachGoal('registration');
                 } else {
-                    state.user = { username: u, password: p, trophies: data.trophies || 0, unlockedTeachers: data.unlockedTeachers || ['default'], activeTeacher: data.activeTeacher || 'default', progress: data.progress || {}, lastDailyClaim: data.lastDailyClaim || 0, inventory: data.inventory || [], activeTheme: data.activeTheme || 'default' };
+                    state.user = { username: u, password: p, trophies: data.trophies || 0, unlockedTeachers: data.unlockedTeachers || ['default'], activeTeacher: data.activeTeacher || 'default', progress: data.progress || {}, lastDailyClaim: data.lastDailyClaim || 0, inventory: data.inventory || [], activeTheme: data.activeTheme || 'default', mpGamesPlayed: data.mpGamesPlayed || 0 };
                     reachGoal('login');
                 }
                 state.unlocked = state.user.unlockedTeachers; state.activeTeacher = state.user.activeTeacher;
                 state.inventory = state.user.inventory; state.activeTheme = state.user.activeTheme;
+                state.mpGamesPlayed = state.user.mpGamesPlayed;
                 localStorage.setItem('music_app_user', JSON.stringify(state.user));
                 document.getElementById('user-name').innerText = state.user.username;
                 UI.updateHeader(); UI.applyTheme(); UI.show('screen-menu');
@@ -567,7 +542,16 @@
         },
         saveData: async () => {
             if (!state.user) return;
-            const payload = { trophies: state.user.trophies, unlockedTeachers: state.unlocked, activeTeacher: state.activeTeacher, progress: state.user.progress, lastDailyClaim: state.user.lastDailyClaim, inventory: state.inventory, activeTheme: state.activeTheme };
+            const payload = { 
+                trophies: state.user.trophies, 
+                unlockedTeachers: state.unlocked, 
+                activeTeacher: state.activeTeacher, 
+                progress: state.user.progress || {}, // Защита от undefined
+                lastDailyClaim: state.user.lastDailyClaim, 
+                inventory: state.inventory, 
+                activeTheme: state.activeTheme, 
+                mpGamesPlayed: state.mpGamesPlayed 
+            };
             localStorage.setItem('music_app_user', JSON.stringify({...state.user, ...payload}));
             await fetch(`${DB_URL}/users/${state.user.username}.json`, { method: 'PATCH', body: JSON.stringify(payload) });
             UI.updateHeader();
@@ -582,6 +566,55 @@
             if (type === 'teacher') { state.unlocked.push(id); state.activeTeacher = id; }
             else if (type === 'theme') { state.inventory.push(id); state.activeTheme = id; UI.applyTheme(); }
             await Auth.saveData(); UI.loadShop(); reachGoal('buy_' + type); alert("Покупка успешна!");
+        },
+        buyBox: async () => {
+            if (state.user.trophies < 50) return alert("Недостаточно трофеев! Нужно 50.");
+            state.user.trophies -= 50;
+            await Auth.saveData();
+            Shop.openBox();
+        },
+        openBox: () => {
+            const roll = Math.random() * 100;
+            let rewardText = "";
+            
+            if (roll < 60) {
+                const amt = Math.floor(Math.random() * 130) + 20;
+                state.user.trophies += amt;
+                rewardText = `Выпало ${amt} трофеев! 🏆`;
+            } else if (roll < 85) {
+                const lockedTeachers = Object.keys(TEACHERS).filter(k => !state.unlocked.includes(k) && TEACHERS[k].price === 0 && k !== 'default' && k !== 'green_circle');
+                if (lockedTeachers.length > 0) {
+                    const t = lockedTeachers[Math.floor(Math.random() * lockedTeachers.length)];
+                    state.unlocked.push(t);
+                    rewardText = `Новый учитель: ${TEACHERS[t].name}! ${TEACHERS[t].icon}`;
+                } else {
+                    state.user.trophies += 50;
+                    rewardText = `Учителя все собраны! Компенсация: 50 трофеев. 🏆`;
+                }
+            } else {
+                const lockedThemes = Object.keys(THEMES).filter(k => !state.inventory.includes(k) && THEMES[k].price > 0);
+                if (lockedThemes.length > 0) {
+                    const t = lockedThemes[Math.floor(Math.random() * lockedThemes.length)];
+                    state.inventory.push(t);
+                    rewardText = `Новая тема: ${THEMES[t].name}! ✨`;
+                } else {
+                    state.user.trophies += 100;
+                    rewardText = `Все темы собраны! Компенсация: 100 трофеев. 🏆`;
+                }
+            }
+            
+            Auth.saveData();
+            reachGoal('open_box');
+            
+            const modal = document.getElementById('modal-result');
+            document.getElementById('result-stars').innerText = '🎁';
+            document.getElementById('result-text').innerText = rewardText;
+            document.getElementById('result-reward').innerText = '';
+            modal.querySelector('h2').innerText = 'Ящик открыт!';
+            modal.querySelector('.btn-primary').innerText = 'Круто!';
+            modal.querySelector('.btn-primary').onclick = () => { modal.classList.remove('show'); UI.loadShop('boxes'); };
+            modal.querySelector('.btn-secondary').style.display = 'none';
+            modal.classList.add('show');
         }
     };
 
@@ -625,7 +658,7 @@
         },
         playPiano: (freq, duration = 1) => {
             if (!state.audioCtx) return;
-            if (state.audioCtx.state === 'suspended') state.audioCtx.resume(); // Защита при возврате из рекламы
+            if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
             
             const ctx = state.audioCtx; const t = ctx.currentTime;
             const osc1 = ctx.createOscillator(); osc1.type = 'triangle'; osc1.frequency.value = freq;
@@ -664,7 +697,6 @@
             else Game.renderNoteQuestion();
         },
 
-        // ИСПРАВЛЕННЫЙ РЕНДЕР СТАНА (Использует CSS-переменную для цвета нот)
         drawStaff: (noteY = null, symbols = null) => {
             let svg = `
                 <svg class="note-staff" viewBox="0 0 300 150">
@@ -806,17 +838,44 @@
         },
 
         finishLevel: () => {
-            const score = state.correctCount; let stars = 1;
-            if (score >= 8) stars = 3; else if (score >= 5) stars = 2;
-            if (!state.user.progress[state.mode] || state.user.progress[state.mode] < stars) { state.user.progress[state.mode] = stars; Auth.saveData(); }
+            const score = state.correctCount; 
+            let stars = 1;
+            if (score >= 8) stars = 3; 
+            else if (score >= 5) stars = 2;
+            
+            if (!state.user.progress) state.user.progress = {};
+            
+            if (!state.user.progress[state.mode] || state.user.progress[state.mode] < stars) { 
+                state.user.progress[state.mode] = stars; 
+            }
+            
+            Auth.saveData(); 
+
             document.getElementById('result-stars').innerText = '★'.repeat(stars) + '☆'.repeat(3-stars);
             document.getElementById('result-text').innerText = `Правильных ответов: ${score}/10`;
-            document.getElementById('result-reward').innerText = score; document.getElementById('modal-result').classList.add('show');
+            document.getElementById('result-reward').innerText = score;
+            
+            const modal = document.getElementById('modal-result');
+            modal.querySelector('h2').innerText = 'Уровень пройден!';
+            modal.querySelector('.btn-primary').innerText = 'Дальше';
+            modal.querySelector('.btn-primary').onclick = () => Game.nextLevel();
+            modal.querySelector('.btn-secondary').style.display = 'block';
+            modal.querySelector('.btn-secondary').onclick = () => {
+                modal.classList.remove('show');
+                UI.loadModes();
+                UI.show('screen-modes');
+            };
+            modal.classList.add('show');
+            
             reachGoal('level_complete_' + state.mode);
         },
 
         nextLevel: () => {
-            document.getElementById('modal-result').classList.remove('show'); state.level++; state.questionIndex = 0; state.correctCount = 0; Game.nextQuestion();
+            document.getElementById('modal-result').classList.remove('show'); 
+            state.level++; 
+            state.questionIndex = 0; 
+            state.correctCount = 0; 
+            Game.nextQuestion();
         }
     };
 
@@ -911,6 +970,10 @@
                         clearInterval(state.mpListener); if (state.mpBotTimeout) clearTimeout(state.mpBotTimeout);
                         const winner = data.hostScore >= 5 ? data.host : data.guest; const isWinner = (winner === state.user.username);
                         if (isWinner) reachGoal('mp_win'); else reachGoal('mp_lose');
+                        
+                        state.mpGamesPlayed++;
+                        Auth.saveData();
+                        
                         setTimeout(() => {
                             alert(isWinner ? "🎉 Вы победили!" : "😢 Вы проиграли.");
                             fetch(`${DB_URL}/rooms/${state.mpRoom}.json`, { method: 'DELETE' });
@@ -965,7 +1028,7 @@
         }
     };
 
-    // === ЛОГИКА ПОЛНОЭКРАННОГО ПОП-АП БАННЕРА ===
+    // === ЛОГИКА ПОЛНОЭКРАННОГО ПОП-АП БАННЕРА (С наградой) ===
     const AdPopup = {
         INITIAL_DELAY: 5000,
         REPEAT_INTERVAL: 180000,
@@ -978,6 +1041,12 @@
             closeBtn.addEventListener('click', () => {
                 overlay.classList.remove('show');
                 AdPopup.startTimer();
+                
+                if (state.adRewardPending) {
+                    state.adRewardPending = false;
+                    alert("Спасибо за просмотр! Ваш ящик открывается...");
+                    Shop.openBox();
+                }
             });
             
             setTimeout(() => { AdPopup.show(); }, AdPopup.INITIAL_DELAY);
@@ -988,13 +1057,17 @@
             overlay.classList.add('show');
         },
         
+        showForReward: () => {
+            state.adRewardPending = true;
+            AdPopup.show();
+        },
+        
         startTimer: () => {
             if (AdPopup.timer) clearInterval(AdPopup.timer);
             AdPopup.timer = setInterval(() => { AdPopup.show(); }, AdPopup.REPEAT_INTERVAL);
         }
     };
 
-    // Защита аудио при возврате на вкладку (после клика по рекламе)
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && state.audioCtx && state.audioCtx.state === 'suspended') {
             state.audioCtx.resume();
