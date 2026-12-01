@@ -196,8 +196,8 @@
         <div class="panel" style="max-width:400px;">
             <h2>Магазин</h2>
             <div class="shop-tabs">
-                <div class="shop-tab active" onclick="UI.switchShopTab('items', event)">Учителя и Темы</div>
-                <div class="shop-tab" onclick="UI.switchShopTab('boxes', event)">Ящики</div>
+                <div class="shop-tab active" onclick="UI.switchShopTab('items')">Учителя и Темы</div>
+                <div class="shop-tab" onclick="UI.switchShopTab('boxes')">Ящики</div>
             </div>
             <div class="shop-grid" id="shop-list"></div>
             <button class="btn btn-primary" style="margin-top:20px;" onclick="UI.show('screen-menu')">Назад</button>
@@ -331,9 +331,9 @@
         'jazzman': { name: 'Джазмен', icon: '🎷', correct: ['Классный рифф!', 'Свинг!'], wrong: ['Не в такт...', 'Мимо!'], price: 50 },
         'metronome': { name: 'Метроном', icon: '⏱️', correct: ['Точно в долю!', 'Идеальный ритм!'], wrong: ['Сбился с такта!', 'Слишком медленно!'], price: 100 },
         'robot': { name: 'Робот-Синт', icon: '🤖', correct: ['01001111 (ОТЛИЧНО)', 'ДАННЫЕ ВЕРНЫ'], wrong: ['ОШИБКА 404', 'НЕКОРРЕКТНО'], price: 200 },
-        'maestro': { name: 'Маэстро', icon: '🎻', correct: ['Браво!', 'Виртуозно!'], wrong: ['Фальшиво...', 'Еще раз!'], price: 0 },
-        'dj': { name: 'Диджей', icon: '🎧', correct: ['В точку!', 'Это хит!'], wrong: ['Не тот бит...', 'Сбился!'], price: 0 },
-        'cat': { name: 'Кот-Барабанщик', icon: '🐱', correct: ['Мяу! Супер!', 'В ритме!'], wrong: ['Мяу...', 'Лапкой мимо!'], price: 0 }
+        'maestro': { name: 'Маэстро', icon: '🎻', correct: ['Браво!', 'Виртуозно!'], wrong: ['Фальшиво...', 'Еще раз!'], price: 0 }, // Только из ящика
+        'dj': { name: 'Диджей', icon: '🎧', correct: ['В точку!', 'Это хит!'], wrong: ['Не тот бит...', 'Сбился!'], price: 0 }, // Только из ящика
+        'cat': { name: 'Кот-Барабанщик', icon: '🐱', correct: ['Мяу! Супер!', 'В ритме!'], wrong: ['Мяу...', 'Лапкой мимо!'], price: 0 } // Только из ящика
     };
 
     const THEMES = {
@@ -369,7 +369,7 @@
         'treble12': { name: 'Две октавы', pool: 'both', req: { mode: 'treble2', stars: 3 } },
         'ear': { name: 'На слух', pool: 'octave1', req: { mode: 'treble12', stars: 1 } },
         'echo': { name: 'Эхо (Пианино)', pool: 'octave1', req: { mode: 'treble12', stars: 1 } },
-        'key': { name: 'Тональности', pool: null, req: { mpGames: 5 } }
+        'key': { name: 'Тональности', pool: null, req: { mpGames: 5 } } // Откроется после 5 дуэлей
     };
 
     let state = {
@@ -378,7 +378,7 @@
         correctCount: 0, target: null, echoSequence: [], playerSequence: [],
         isPlayingSequence: false, isMP: false, mpRoom: null, mpRole: null,
         mpListener: null, mpIsBot: false, mpBotTimeout: null, mpBotThinking: false,
-        adRewardPending: false, mpGamesPlayed: 0
+        adRewardPending: false, mpGamesPlayed: 0 // Счетчик дуэлей для открытия тональностей
     };
 
     const UI = {
@@ -410,7 +410,7 @@
             }
             UI.show('screen-teachers');
         },
-        switchShopTab: (tab, event) => {
+        switchShopTab: (tab) => {
             document.querySelectorAll('.shop-tab').forEach(t => t.classList.remove('active'));
             event.target.classList.add('active');
             UI.loadShop(tab);
@@ -435,6 +435,7 @@
                 }
                 if (grid.innerHTML === '') grid.innerHTML = '<p style="grid-column: span 2; text-align:center; color:#666;">Все скуплено!</p>';
             } else {
+                // Вкладка Ящики
                 const el = document.createElement('div'); el.className = 'shop-item'; el.style.gridColumn = 'span 2'; el.style.background = '#fff3cd'; el.style.border = '2px solid #ffc107';
                 el.innerHTML = `<div style="font-size:50px">🎁</div><h4>Ящик с сюрпризом</h4><p>Внутри: трофеи, учителя или темы!</p><div class="shop-price">50 🏆</div><button class="btn btn-primary" onclick="Shop.buyBox()">Открыть за 50 🏆</button>`;
                 grid.appendChild(el);
@@ -446,43 +447,28 @@
             UI.show('screen-shop');
         },
         loadModes: () => {
-            const grid = document.getElementById('mode-list'); 
-            grid.innerHTML = '';
-            
-            // Защита от undefined
-            if (!state.user.progress) state.user.progress = {};
-
+            const grid = document.getElementById('mode-list'); grid.innerHTML = '';
             for (const [key, m] of Object.entries(MODES)) {
                 let isUnlocked = true;
-                let unlockHint = "";
                 
                 if (m.req) {
                     if (m.req.mode) {
-                        const reqStars = parseInt(state.user.progress[m.req.mode]) || 0;
-                        if (reqStars < m.req.stars) {
-                            isUnlocked = false;
-                            unlockHint = `Нужно ${m.req.stars}★ в ${MODES[m.req.mode].name} (у вас ${reqStars}★)`;
-                        }
+                        const reqStars = state.user.progress[m.req.mode] || 0;
+                        if (reqStars < m.req.stars) isUnlocked = false;
                     } else if (m.req.mpGames) {
-                        if (state.mpGamesPlayed < m.req.mpGames) {
-                            isUnlocked = false;
-                            unlockHint = `Нужно ${m.req.mpGames} дуэлей (у вас ${state.mpGamesPlayed})`;
-                        }
+                        if (state.mpGamesPlayed < m.req.mpGames) isUnlocked = false;
                     }
                 }
 
-                const stars = parseInt(state.user.progress[key]) || 0;
+                const stars = state.user.progress[key] || 0;
                 const div = document.createElement('div'); 
                 div.className = `mode-card ${isUnlocked ? '' : 'locked'}`;
-                
-                let innerHTML = `${m.name} <div class="stars-display">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`;
-                if (!isUnlocked) {
-                    innerHTML += `<div style="font-size:10px; color:#e74c3c; margin-top:5px;">🔒 ${unlockHint}</div>`;
-                }
-                div.innerHTML = innerHTML;
+                div.innerHTML = `${m.name} <div class="stars-display">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`;
                 
                 if (isUnlocked) {
                     div.onclick = () => Game.startMode(key);
+                } else {
+                    div.innerHTML += `<div style="font-size:10px; color:#e74c3c; margin-top:5px;">🔒 ${m.req.mode ? 'Нужно 3★ в ' + MODES[m.req.mode].name : 'Нужно 5 дуэлей'}</div>`;
                 }
                 grid.appendChild(div);
             }
@@ -542,16 +528,7 @@
         },
         saveData: async () => {
             if (!state.user) return;
-            const payload = { 
-                trophies: state.user.trophies, 
-                unlockedTeachers: state.unlocked, 
-                activeTeacher: state.activeTeacher, 
-                progress: state.user.progress || {}, // Защита от undefined
-                lastDailyClaim: state.user.lastDailyClaim, 
-                inventory: state.inventory, 
-                activeTheme: state.activeTheme, 
-                mpGamesPlayed: state.mpGamesPlayed 
-            };
+            const payload = { trophies: state.user.trophies, unlockedTeachers: state.unlocked, activeTeacher: state.activeTeacher, progress: state.user.progress, lastDailyClaim: state.user.lastDailyClaim, inventory: state.inventory, activeTheme: state.activeTheme, mpGamesPlayed: state.mpGamesPlayed };
             localStorage.setItem('music_app_user', JSON.stringify({...state.user, ...payload}));
             await fetch(`${DB_URL}/users/${state.user.username}.json`, { method: 'PATCH', body: JSON.stringify(payload) });
             UI.updateHeader();
@@ -577,8 +554,9 @@
             const roll = Math.random() * 100;
             let rewardText = "";
             
+            // Шансы: 60% - трофеи, 25% - учитель, 15% - тема
             if (roll < 60) {
-                const amt = Math.floor(Math.random() * 130) + 20;
+                const amt = Math.floor(Math.random() * 130) + 20; // 20 - 150
                 state.user.trophies += amt;
                 rewardText = `Выпало ${amt} трофеев! 🏆`;
             } else if (roll < 85) {
@@ -606,6 +584,7 @@
             Auth.saveData();
             reachGoal('open_box');
             
+            // Простое модальное окно
             const modal = document.getElementById('modal-result');
             document.getElementById('result-stars').innerText = '🎁';
             document.getElementById('result-text').innerText = rewardText;
@@ -838,19 +817,9 @@
         },
 
         finishLevel: () => {
-            const score = state.correctCount; 
-            let stars = 1;
-            if (score >= 8) stars = 3; 
-            else if (score >= 5) stars = 2;
-            
-            if (!state.user.progress) state.user.progress = {};
-            
-            if (!state.user.progress[state.mode] || state.user.progress[state.mode] < stars) { 
-                state.user.progress[state.mode] = stars; 
-            }
-            
-            Auth.saveData(); 
-
+            const score = state.correctCount; let stars = 1;
+            if (score >= 8) stars = 3; else if (score >= 5) stars = 2;
+            if (!state.user.progress[state.mode] || state.user.progress[state.mode] < stars) { state.user.progress[state.mode] = stars; Auth.saveData(); }
             document.getElementById('result-stars').innerText = '★'.repeat(stars) + '☆'.repeat(3-stars);
             document.getElementById('result-text').innerText = `Правильных ответов: ${score}/10`;
             document.getElementById('result-reward').innerText = score;
@@ -860,22 +829,13 @@
             modal.querySelector('.btn-primary').innerText = 'Дальше';
             modal.querySelector('.btn-primary').onclick = () => Game.nextLevel();
             modal.querySelector('.btn-secondary').style.display = 'block';
-            modal.querySelector('.btn-secondary').onclick = () => {
-                modal.classList.remove('show');
-                UI.loadModes();
-                UI.show('screen-modes');
-            };
             modal.classList.add('show');
             
             reachGoal('level_complete_' + state.mode);
         },
 
         nextLevel: () => {
-            document.getElementById('modal-result').classList.remove('show'); 
-            state.level++; 
-            state.questionIndex = 0; 
-            state.correctCount = 0; 
-            Game.nextQuestion();
+            document.getElementById('modal-result').classList.remove('show'); state.level++; state.questionIndex = 0; state.correctCount = 0; Game.nextQuestion();
         }
     };
 
@@ -971,6 +931,7 @@
                         const winner = data.hostScore >= 5 ? data.host : data.guest; const isWinner = (winner === state.user.username);
                         if (isWinner) reachGoal('mp_win'); else reachGoal('mp_lose');
                         
+                        // Считаем игры для открытия тональностей
                         state.mpGamesPlayed++;
                         Auth.saveData();
                         
@@ -1042,6 +1003,7 @@
                 overlay.classList.remove('show');
                 AdPopup.startTimer();
                 
+                // Если реклама была открыта ради награды
                 if (state.adRewardPending) {
                     state.adRewardPending = false;
                     alert("Спасибо за просмотр! Ваш ящик открывается...");
